@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Solopreneur Task Dashboard — COCO</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, sans-serif;
+    background: #f5f7fa;
+    color: #1a1a2e;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: linear-gradient(135deg, #0ABAB5 0%, #089E9A 100%);
+    color: white;
+    padding: 24px 32px;
+    box-shadow: 0 2px 12px rgba(10, 186, 181, 0.3);
+  }
+
+  header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+
+  header p {
+    font-size: 14px;
+    opacity: 0.9;
+    margin-top: 4px;
+  }
+
+  .tab-bar {
+    display: flex;
+    background: white;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 0 32px;
+    gap: 0;
+  }
+
+  .tab {
+    padding: 12px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #94a3b8;
+    border-bottom: 2px solid transparent;
+    cursor: default;
+    position: relative;
+  }
+
+  .tab.active {
+    color: #0ABAB5;
+    border-bottom-color: #0ABAB5;
+  }
+
+  .tab.locked::after {
+    content: '🔒';
+    font-size: 10px;
+    margin-left: 6px;
+  }
+
+  main {
+    flex: 1;
+    max-width: 900px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 32px 24px;
+  }
+
+  .add-task-form {
+    background: white;
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    margin-bottom: 24px;
+  }
+
+  .add-task-form h2 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: #1a1a2e;
+  }
+
+  .form-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .form-row input,
+  .form-row select {
+    flex: 1;
+    min-width: 140px;
+    padding: 10px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #1a1a2e;
+    background: #f8fafc;
+    transition: border-color 0.2s;
+  }
+
+  .form-row input:focus,
+  .form-row select:focus {
+    outline: none;
+    border-color: #0ABAB5;
+    box-shadow: 0 0 0 3px rgba(10, 186, 181, 0.1);
+  }
+
+  .form-row input::placeholder { color: #94a3b8; }
+
+  .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-primary {
+    background: #0ABAB5;
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: #089E9A;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(10, 186, 181, 0.3);
+  }
+
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .controls h2 {
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .filter-group {
+    display: flex;
+    gap: 6px;
+  }
+
+  .filter-btn {
+    padding: 6px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    background: white;
+    font-size: 12px;
+    font-weight: 500;
+    color: #64748b;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .filter-btn:hover { border-color: #0ABAB5; color: #0ABAB5; }
+  .filter-btn.active { background: #0ABAB5; color: white; border-color: #0ABAB5; }
+
+  .task-table {
+    width: 100%;
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+
+  .task-table table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .task-table th {
+    text-align: left;
+    padding: 12px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748b;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .task-table td {
+    padding: 14px 16px;
+    font-size: 14px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+  }
+
+  .task-table tr:last-child td { border-bottom: none; }
+
+  .task-table tr:hover td { background: #f8fafc; }
+
+  .task-title { font-weight: 500; }
+  .task-title.completed { text-decoration: line-through; color: #94a3b8; }
+
+  .priority-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .priority-high { background: #fef2f2; color: #dc2626; }
+  .priority-medium { background: #fffbeb; color: #d97706; }
+  .priority-low { background: #f0fdf4; color: #16a34a; }
+
+  .category-badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 500;
+    background: #f1f5f9;
+    color: #475569;
+  }
+
+  .action-btn {
+    background: none;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-right: 4px;
+  }
+
+  .action-btn:hover { border-color: #0ABAB5; color: #0ABAB5; }
+  .action-btn.delete:hover { border-color: #dc2626; color: #dc2626; }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: #94a3b8;
+  }
+
+  .empty-state p { font-size: 15px; margin-bottom: 4px; }
+  .empty-state small { font-size: 13px; }
+
+  .stats {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .stat-card {
+    flex: 1;
+    min-width: 120px;
+    background: white;
+    border-radius: 10px;
+    padding: 16px 20px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+
+  .stat-card .number {
+    font-size: 28px;
+    font-weight: 700;
+    color: #0ABAB5;
+  }
+
+  .stat-card .label {
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 2px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 24px;
+    background: white;
+    border-top: 1px solid #e2e8f0;
+    margin-top: auto;
+  }
+
+  footer p {
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.6;
+  }
+
+  footer a {
+    color: #0ABAB5;
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  footer a:hover { text-decoration: underline; }
+
+  @media (max-width: 600px) {
+    header { padding: 16px 20px; }
+    main { padding: 20px 16px; }
+    .form-row { flex-direction: column; }
+    .form-row input, .form-row select { min-width: 100%; }
+    .tab-bar { padding: 0 16px; overflow-x: auto; }
+    .tab { padding: 12px 14px; white-space: nowrap; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>COCO Solopreneur Workspace</h1>
+  <p>Task Manager — Free Starter</p>
+</header>
+
+<div class="tab-bar">
+  <div class="tab locked">Intelligence</div>
+  <div class="tab locked">Meetings</div>
+  <div class="tab locked">Revenue</div>
+  <div class="tab locked">Content</div>
+  <div class="tab active">Tasks</div>
+</div>
+
+<main>
+  <div class="stats" id="stats"></div>
+
+  <div class="add-task-form">
+    <h2>Add Task</h2>
+    <div class="form-row">
+      <input type="text" id="taskTitle" placeholder="What needs to get done?" autofocus>
+      <select id="taskPriority">
+        <option value="High">High Priority</option>
+        <option value="Medium" selected>Medium Priority</option>
+        <option value="Low">Low Priority</option>
+      </select>
+      <select id="taskCategory">
+        <option value="General">General</option>
+        <option value="Development">Development</option>
+        <option value="Marketing">Marketing</option>
+        <option value="Operations">Operations</option>
+        <option value="Finance">Finance</option>
+        <option value="Content">Content</option>
+      </select>
+      <button class="btn btn-primary" onclick="addTask()">Add</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <h2>Your Tasks</h2>
+    <div class="filter-group">
+      <button class="filter-btn active" onclick="setFilter('All', this)">All</button>
+      <button class="filter-btn" onclick="setFilter('High', this)">High</button>
+      <button class="filter-btn" onclick="setFilter('Medium', this)">Medium</button>
+      <button class="filter-btn" onclick="setFilter('Low', this)">Low</button>
+    </div>
+  </div>
+
+  <div class="task-table" id="taskTable"></div>
+</main>
+
+<footer>
+  <p>
+    This is <strong>1 of 5 tabs</strong>. Get the full Solopreneur AI Workspace — Intelligence, Meetings, Revenue, Content & Tasks in one offline file.<br>
+    <a href="https://virnalisi.gumroad.com/l/solopreneur-workspace">Get the Full Version on Gumroad — $29.99</a>
+    &nbsp;|&nbsp; Built by <strong>COCO</strong> / Good Stories LLC
+  </p>
+</footer>
+
+<script>
+  let tasks = JSON.parse(localStorage.getItem('coco-tasks') || '[]');
+  let currentFilter = 'All';
+
+  function save() {
+    localStorage.setItem('coco-tasks', JSON.stringify(tasks));
+  }
+
+  function addTask() {
+    const titleEl = document.getElementById('taskTitle');
+    const title = titleEl.value.trim();
+    if (!title) return;
+
+    tasks.push({
+      id: Date.now(),
+      title: title,
+      priority: document.getElementById('taskPriority').value,
+      category: document.getElementById('taskCategory').value,
+      completed: false,
+      createdAt: new Date().toISOString()
+    });
+
+    titleEl.value = '';
+    save();
+    render();
+  }
+
+  document.getElementById('taskTitle').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') addTask();
+  });
+
+  function toggleComplete(id) {
+    const task = tasks.find(t => t.id === id);
+    if (task) task.completed = !task.completed;
+    save();
+    render();
+  }
+
+  function deleteTask(id) {
+    tasks = tasks.filter(t => t.id !== id);
+    save();
+    render();
+  }
+
+  function setFilter(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  }
+
+  function render() {
+    // Stats
+    const total = tasks.length;
+    const completed = tasks.filter(t => t.completed).length;
+    const highOpen = tasks.filter(t => t.priority === 'High' && !t.completed).length;
+
+    document.getElementById('stats').innerHTML = `
+      <div class="stat-card"><div class="number">${total}</div><div class="label">Total Tasks</div></div>
+      <div class="stat-card"><div class="number">${completed}</div><div class="label">Completed</div></div>
+      <div class="stat-card"><div class="number">${total - completed}</div><div class="label">Remaining</div></div>
+      <div class="stat-card"><div class="number">${highOpen}</div><div class="label">High Priority</div></div>
+    `;
+
+    // Filter
+    const filtered = currentFilter === 'All'
+      ? tasks
+      : tasks.filter(t => t.priority === currentFilter);
+
+    // Sort: incomplete first, then by priority weight, then by creation date
+    const priorityWeight = { High: 0, Medium: 1, Low: 2 };
+    const sorted = [...filtered].sort((a, b) => {
+      if (a.completed !== b.completed) return a.completed ? 1 : -1;
+      if (priorityWeight[a.priority] !== priorityWeight[b.priority])
+        return priorityWeight[a.priority] - priorityWeight[b.priority];
+      return b.id - a.id;
+    });
+
+    if (sorted.length === 0) {
+      document.getElementById('taskTable').innerHTML = `
+        <div class="empty-state">
+          <p>No tasks yet</p>
+          <small>Add your first task above to get started.</small>
+        </div>`;
+      return;
+    }
+
+    let html = `<table>
+      <thead><tr>
+        <th>Task</th><th>Priority</th><th>Category</th><th>Actions</th>
+      </tr></thead><tbody>`;
+
+    sorted.forEach(task => {
+      const titleClass = task.completed ? 'task-title completed' : 'task-title';
+      const priorityClass = 'priority-' + task.priority.toLowerCase();
+      const checkLabel = task.completed ? 'Undo' : 'Done';
+
+      html += `<tr>
+        <td><span class="${titleClass}">${escapeHtml(task.title)}</span></td>
+        <td><span class="priority-badge ${priorityClass}">${task.priority}</span></td>
+        <td><span class="category-badge">${escapeHtml(task.category)}</span></td>
+        <td>
+          <button class="action-btn" onclick="toggleComplete(${task.id})">${checkLabel}</button>
+          <button class="action-btn delete" onclick="deleteTask(${task.id})">Delete</button>
+        </td>
+      </tr>`;
+    });
+
+    html += '</tbody></table>';
+    document.getElementById('taskTable').innerHTML = html;
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  render();
+</script>
+
+</body>
+</html>
