@@ -1,12 +1,10 @@
-![Solopreneur Dashboard](../../covers/github-banner-github-solopreneur-dashboard.png)
+# Task Dashboard — Free Starter
 
-# Solopreneur Task Dashboard — Free Starter
-
-**By [COCO](https://virnalisi.gumroad.com/) | Good Stories LLC**
+**By [COCO](https://goodstories.gumroad.com/) | Good Stories LLC**
 
 A single-file HTML task manager that works offline, right in your browser. No frameworks, no build tools, no accounts. Just open the file and start managing your work.
 
-This is **1 of 5 tabs** from the full Solopreneur AI Workspace.
+This is **1 of 5 tabs** from the full AI Workspace.
 
 ---
 
@@ -38,7 +36,7 @@ That's it. No `npm install`. No environment variables. No deployment.
 
 ## Get the Full Version
 
-This free starter gives you the **Task Manager** tab. The full **Solopreneur AI Workspace** includes 5 integrated tabs in a single offline HTML file:
+This free starter gives you the **Task Manager** tab. The full **AI Workspace** includes 5 integrated tabs in a single offline HTML file:
 
 | Tab | What It Does |
 |---|---|
@@ -50,11 +48,11 @@ This free starter gives you the **Task Manager** tab. The full **Solopreneur AI 
 
 All 5 tabs. One HTML file. Works offline. No subscriptions.
 
-**[$29.99 on Gumroad](https://virnalisi.gumroad.com/l/solopreneur-workspace)**
+**[$29.99 on Gumroad](https://goodstories.gumroad.com/l/ai-workspace)**
 
 ## Who This Is For
 
-- Solopreneurs who need a lightweight task system without SaaS bloat
+- Professionals who need a lightweight task system without SaaS bloat
 - Developers who appreciate a single-file tool they can inspect and modify
 - Anyone who wants to try before they buy the full workspace
 
@@ -64,5 +62,5 @@ MIT License. See [LICENSE](LICENSE) for details.
 
 ---
 
-Built by **COCO** — AI tools for people who ship alone.
-A product of [Good Stories LLC](https://virnalisi.gumroad.com/).
+Built by **COCO** — AI tools for people who ship.
+A product of [Good Stories LLC](https://goodstories.gumroad.com/).
